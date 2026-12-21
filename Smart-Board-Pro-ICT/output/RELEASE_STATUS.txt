@@ -1,0 +1,23 @@
+Smart Board Pro ICT — Release Packaging & Windows Build Notes
+================================================================
+
+1. Included in Smart_Board_Pro_ICT.zip:
+   - .github/workflows/build-windows.yml : GitHub Actions CI/CD workflow that compiles
+     SmartBoardProICT_Setup_1.0.0.exe (Inno Setup 6) and SmartBoardProICT_Portable on
+     GitHub's windows-latest cloud runner automatically!
+   - source/ : Complete Python + PySide6 modular source code, assets, tests, and requirements.txt
+   - source/build/ : PyInstaller spec (SmartBoardProICT.spec), build_windows.bat, and build_windows.ps1
+   - source/installer/ : Inno Setup 6 installer script (setup.iss) & portable_launcher.bat
+   - docs/ : Bengali User Manual (User_Manual_BN.md and User_Manual_BN.html)
+   - LICENSES/ : MIT License and Third-Party Notices
+
+2. Option A — Build Setup.exe Automatically on GitHub (No local Windows build tools needed):
+   a) Create a new GitHub repository and push the extracted contents (or source/ folder).
+   b) Open the "Actions" tab -> "Build Windows Installer & Portable (.exe)" -> "Run workflow"
+      (or push tag v1.0.0).
+   c) Download SmartBoardProICT_Setup_1.0.0.exe from Workflow Artifacts or GitHub Releases.
+
+3. Option B — Build Locally on Windows 10/11 (x64):
+   Install Python 3.10+ and Inno Setup 6, then run:
+       cd source
+       build\build_windows.bat

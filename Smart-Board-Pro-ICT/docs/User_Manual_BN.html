@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>স্মার্ট বোর্ড প্রো আইসিটি — ব্যবহারকারী নির্দেশিকা</title>
+  <style>
+    body { font-family: 'Nirmala UI', 'Noto Sans Bengali', 'Segoe UI', sans-serif; line-height: 1.75; color: #0F172A; background: #F8FAFC; margin: 0; padding: 32px 20px; }
+    .container { max-width: 900px; margin: 0 auto; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px; padding: 36px; }
+    h1 { margin-top: 0; font-size: 28px; color: #0F172A; border-bottom: 2px solid #0284C7; padding-bottom: 10px; }
+    h2 { margin-top: 28px; font-size: 20px; color: #0369A1; }
+    code { font-family: 'JetBrains Mono', monospace; background: #F1F5F9; padding: 2px 6px; border-radius: 4px; font-size: 0.9em; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    th, td { border: 1px solid #CBD5E1; padding: 8px 12px; text-align: left; }
+    th { background: #F1F5F9; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>স্মার্ট বোর্ড প্রো আইসিটি (Smart Board Pro ICT) — ব্যবহারকারী নির্দেশিকা</h1>
+    <p><strong>স্মার্ট বোর্ড প্রো আইসিটি</strong> হলো টাচস্ক্রিন স্মার্ট বোর্ড এবং সাধারণ উইন্ডোজ পিসি-র জন্য নির্মিত একটি পূর্ণাঙ্গ অফলাইন শ্রেণিকক্ষ হোয়াইটবোর্ড ও আইসিটি শিক্ষা সফটওয়্যার।</p>
+
+    <h2>১. ইনস্টলেশন ও পোর্টেবল ব্যবহার</h2>
+    <ul>
+      <li><strong>ইনস্টলার:</strong> <code>SmartBoardProICT_Setup_1.0.0.exe</code> চালিয়ে পিসিতে ইনস্টল করুন।</li>
+      <li><strong>পোর্টেবল সংস্করণ:</strong> কোনো ইনস্টলেশন ছাড়াই <code>Launch_Portable.bat</code> বা <code>SmartBoardProICT.exe</code> চালু করুন।</li>
+    </ul>
+
+    <h2>২. আঁকা, লেখা ও টাচ সুবিধা</h2>
+    <ul>
+      <li><strong>কলম, ক্যালিগ্রাফি ও হাইলাইটার:</strong> স্টাইলাস প্রেসার ও বাংলা লেখার জন্য মসৃণ ভেক্টর কার্ভ।</li>
+      <li><strong>বাংলা ইউনিকোড টেক্সট (T):</strong> বোর্ডে ক্লিক করে বাংলা (Avro/Bijoy Unicode) বা ইংরেজি লিখুন; ডাবল-ক্লিকে সম্পাদনা করুন।</li>
+      <li><strong>ভার্চুয়াল স্কেল ও চাঁদা (R):</strong> স্কেলের কিনারা বরাবর কলম চালালে সোজা দাগ আঁকা যায়।</li>
+      <li><strong>পাম রিজেকশন ও মাল্টি-টাচ:</strong> দুই আঙুলে জুম/প্যান এবং স্টাইলাস ব্যবহারের সময় হাতের তালু উপেক্ষা।</li>
+    </ul>
+
+    <h2>৩. অফলাইন আইসিটি ল্যাব টুলস</h2>
+    <ul>
+      <li><strong>সংখ্যা পদ্ধতি:</strong> বাইনারি, অক্টাল, ডেসিমেল, হেক্সাডেসিমেল রূপান্তর, ২-এর পরিপূরক এবং বাংলা ইউনিকোড পরিদর্শক।</li>
+      <li><strong>লজিক গেট সিমুলেটর:</strong> গেট সংযোগ, ইনপুট ০/১ টগল, Half Adder এবং অটো সত্যক সারণি।</li>
+      <li><strong>ফ্লোচার্ট স্টুডিও:</strong> প্রবাহচিত্র থেকে স্বয়ংক্রিয় অ্যালগরিদম, C ও Python কোড তৈরি।</li>
+      <li><strong>ডাটাবেজ (SQLite):</strong> প্রিলোড করা টেবিলে লাইভ SQL কোয়েরি পরিচালনা।</li>
+      <li><strong>কোড ল্যাব:</strong> Python রানার ও অফলাইন HTML প্রিভিউ।</li>
+    </ul>
+
+    <h2>৪. সংরক্ষণ, রিকভারি ও এক্সপোর্ট</h2>
+    <p>পাঠসমূহ <code>.sbict</code> ফরম্যাটে সংরক্ষিত হয় এবং প্রতি ৩০ সেকেন্ডে স্বয়ংক্রিয় রিকভারি স্ন্যাপশট তৈরি হয়। সম্পূর্ণ পাঠকে <strong>PDF, PNG, SVG</strong> এবং <strong>HTML</strong> হিসেবে এক্সপোর্ট করা যায়।</p>
+
+    <h2>৫. কিবোর্ড শর্টকাট</h2>
+    <table>
+      <tr><th>শর্টকাট</th><th>কাজ</th></tr>
+      <tr><td><code>Ctrl+N</code> / <code>Ctrl+O</code> / <code>Ctrl+S</code></td><td>নতুন পাঠ / খুলুন / সংরক্ষণ</td></tr>
+      <tr><td><code>Ctrl+Z</code> / <code>Ctrl+Y</code></td><td>পূর্বাবস্থা (Undo) / পুনরায় (Redo)</td></tr>
+      <tr><td><code>P</code> / <code>H</code> / <code>E</code> / <code>S</code> / <code>T</code></td><td>কলম / হাইলাইটার / ইরেজার / আকৃতি / টেক্সট</td></tr>
+      <tr><td><code>R</code> / <code>F11</code> / <code>Ctrl+B</code></td><td>স্কেল / ফুলস্ক্রিন / স্পটলাইট</td></tr>
+    </table>
+  </div>
+</body>
+</html>

@@ -1,0 +1,157 @@
+name: Build Windows Installer & Portable (.exe)
+
+on:
+  push:
+    branches: [ main, master ]
+    tags: [ "v*" ]
+  workflow_dispatch:
+    inputs:
+      publish_release:
+        description: "Also create a GitHub Release with Setup.exe and ZIP"
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    name: Build Smart Board Pro ICT (Windows x64)
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Locate project root
+        id: paths
+        shell: pwsh
+        run: |
+          if (Test-Path "main.py") {
+            echo "root=." >> $env:GITHUB_OUTPUT
+          } elseif (Test-Path "source/main.py") {
+            echo "root=source" >> $env:GITHUB_OUTPUT
+          } elseif (Test-Path "Smart-Board-Pro-ICT/main.py") {
+            echo "root=Smart-Board-Pro-ICT" >> $env:GITHUB_OUTPUT
+          } else {
+            throw "Could not locate main.py in repository root, source/, or Smart-Board-Pro-ICT/"
+          }
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Python dependencies
+        working-directory: ${{ steps.paths.outputs.root }}
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+
+      - name: Run full test suite (Logic + PySide6 UI Smoke)
+        working-directory: ${{ steps.paths.outputs.root }}
+        env:
+          QT_QPA_PLATFORM: offscreen
+        shell: pwsh
+        run: |
+          pytest tests -v
+
+      - name: Install Inno Setup 6
+        shell: pwsh
+        run: |
+          if (!(Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe") -and !(Test-Path "${env:ProgramFiles}\Inno Setup 6\ISCC.exe")) {
+            choco install innosetup -y --no-progress
+          }
+
+      - name: Build Standalone Bundle with PyInstaller
+        working-directory: ${{ steps.paths.outputs.root }}
+        shell: pwsh
+        run: |
+          if (Test-Path "dist\SmartBoardProICT") { Remove-Item "dist\SmartBoardProICT" -Recurse -Force }
+          pyinstaller --noconfirm --clean build\SmartBoardProICT.spec
+          if (!(Test-Path "dist\SmartBoardProICT\SmartBoardProICT.exe")) {
+            throw "PyInstaller failed to produce SmartBoardProICT.exe"
+          }
+
+      - name: Assemble Portable Edition & Compile Inno Setup Installer
+        working-directory: ${{ steps.paths.outputs.root }}
+        shell: pwsh
+        run: |
+          $PortableDir = "output\staging\SmartBoardProICT_Portable"
+          if (Test-Path $PortableDir) { Remove-Item $PortableDir -Recurse -Force }
+          New-Item -ItemType Directory -Path $PortableDir -Force | Out-Null
+          Copy-Item "dist\SmartBoardProICT\*" $PortableDir -Recurse -Force
+          New-Item -ItemType File -Path "$PortableDir\portable.flag" -Force | Out-Null
+          Copy-Item "installer\portable_launcher.bat" "$PortableDir\Launch_Portable.bat" -Force
+
+          $Iscc = @(
+            "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe",
+            "${env:ProgramFiles}\Inno Setup 6\ISCC.exe"
+          ) | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (-not $Iscc) { throw "ISCC.exe not found!" }
+
+          & $Iscc "installer\setup.iss"
+          $SetupExe = Get-ChildItem "output\SmartBoardProICT_Setup_*.exe" | Select-Object -First 1
+          if (-not $SetupExe) { throw "Inno Setup did not output SmartBoardProICT_Setup_*.exe" }
+          Write-Host "Built installer: $($SetupExe.FullName)"
+
+      - name: Package Smart_Board_Pro_ICT.zip & Verify Clean Extraction
+        working-directory: ${{ steps.paths.outputs.root }}
+        shell: pwsh
+        run: |
+          $StageZip = "output\zip_root"
+          if (Test-Path $StageZip) { Remove-Item $StageZip -Recurse -Force }
+          New-Item -ItemType Directory -Path "$StageZip\source" -Force | Out-Null
+
+          Copy-Item "output\staging\SmartBoardProICT_Portable" "$StageZip\SmartBoardProICT_Portable" -Recurse -Force
+          Copy-Item "output\SmartBoardProICT_Setup_*.exe" "$StageZip\" -Force
+          Copy-Item "docs" "$StageZip\docs" -Recurse -Force
+          Copy-Item "LICENSES" "$StageZip\LICENSES" -Recurse -Force
+          Copy-Item "src", "assets", "docs", "tests", "LICENSES", "build", "installer", "main.py", "requirements.txt", "README.md" "$StageZip\source\" -Recurse -Force
+
+          $ZipPath = "output\Smart_Board_Pro_ICT.zip"
+          if (Test-Path $ZipPath) { Remove-Item $ZipPath -Force }
+          Compress-Archive -Path "$StageZip\*" -DestinationPath $ZipPath -Force
+
+          # Extract into a clean directory and verify installer + portable exe exist
+          $VerifyDir = "output\_verify_clean"
+          if (Test-Path $VerifyDir) { Remove-Item $VerifyDir -Recurse -Force }
+          Expand-Archive -Path $ZipPath -DestinationPath $VerifyDir -Force
+          if (!(Test-Path "$VerifyDir\SmartBoardProICT_Portable\SmartBoardProICT.exe")) {
+            throw "Verification failed: Portable EXE missing in extracted ZIP"
+          }
+          if (!(Get-ChildItem "$VerifyDir\SmartBoardProICT_Setup_*.exe")) {
+            throw "Verification failed: Setup.exe installer missing in extracted ZIP"
+          }
+          Remove-Item $VerifyDir -Recurse -Force
+          Remove-Item $StageZip -Recurse -Force
+
+      - name: Upload Windows Installer (.exe) Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SmartBoardProICT-Windows-Installer
+          path: ${{ steps.paths.outputs.root }}/output/SmartBoardProICT_Setup_*.exe
+          if-no-files-found: error
+
+      - name: Upload Complete Release Bundle (.zip) Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Smart_Board_Pro_ICT_Release_ZIP
+          path: ${{ steps.paths.outputs.root }}/output/Smart_Board_Pro_ICT.zip
+          if-no-files-found: error
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.publish_release == true)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || format('v1.0.0-build-{0}', github.run_number) }}
+          name: "Smart Board Pro ICT — Windows Release"
+          body: |
+            Automated Windows x64 build for **Smart Board Pro ICT**:
+            - `SmartBoardProICT_Setup_1.0.0.exe` — Standard Windows Installer (includes `.sbict` file association & Bengali manual)
+            - `Smart_Board_Pro_ICT.zip` — Complete bundle (Installer `.exe`, Portable edition, source code, and Bengali user manual)
+          files: |
+            ${{ steps.paths.outputs.root }}/output/SmartBoardProICT_Setup_*.exe
+            ${{ steps.paths.outputs.root }}/output/Smart_Board_Pro_ICT.zip

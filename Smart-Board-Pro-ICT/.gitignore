@@ -1,0 +1,15 @@
+# Python & PyInstaller
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+.venv_build/
+build/SmartBoardProICT/
+dist/
+output/
+*.spec.bak
+
+# User data & recovery
+data/
+*.sbict.tmp
+.pytest_cache/

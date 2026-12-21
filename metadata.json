@@ -1,0 +1,8 @@
+{
+  "name": "Smart Board Pro ICT",
+  "description": "Windows desktop interactive whiteboard and ICT teaching suite built with Python and PySide6, supporting Bangla Unicode, touch/stylus input, and offline classroom tools.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
